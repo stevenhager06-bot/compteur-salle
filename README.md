@@ -9,7 +9,8 @@ Application de **Prosess-Concept Sàrl**. L'écran tactile FlexiVision Pro (32 p
 
 | Quoi | Où |
 |---|---|
-| Le code, ce mode d'emploi, les décisions | ce dépôt GitHub privé : `stevenhager06-bot/compteur-salle` |
+| Le code, ce mode d'emploi, les décisions | ce dépôt GitHub **public** : `stevenhager06-bot/compteur-salle` |
+| La page web | https://stevenhager06-bot.github.io/compteur-salle/ |
 | Les décisions de Steven (datées) | [`docs/decisions.md`](docs/decisions.md) |
 | Les questions en attente | [`docs/questions-ouvertes.md`](docs/questions-ouvertes.md) |
 | Le fichier à installer (APK) | onglet **Releases** de ce dépôt, fichier `compteur-salle-<version>.apk` |
@@ -60,7 +61,13 @@ Pour que l'application démarre seule à l'allumage : beaucoup d'écrans d'affic
 
 ## Page web (même application, dans un navigateur)
 
-Le dossier `www/` est aussi une page web. Elle fonctionne dans Chrome sur tout appareil avec une caméra. Les comptages restent dans ce navigateur. Sa publication attend une décision : voir [`docs/questions-ouvertes.md`](docs/questions-ouvertes.md).
+Adresse : **https://stevenhager06-bot.github.io/compteur-salle/**. C'est la même application que l'APK, dans Chrome, sur tout appareil avec une caméra (tablette, ordinateur, téléphone).
+
+1. Ouvrez l'adresse dans Chrome.
+2. Autorisez la caméra.
+3. Menu ⋮ › **Ajouter à l'écran d'accueil** : elle s'ouvre ensuite en plein écran, même sans internet.
+
+Les comptages restent dans ce navigateur, sur cet appareil. Ils ne passent jamais par internet.
 
 ## Faire modifier l'application
 

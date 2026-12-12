@@ -1,4 +1,5 @@
-# À chaque push : tests, puis APK signé. Sur main (push ou bouton « Run workflow »), l'APK est publié dans la Release v<version>.
+# À chaque push : tests, puis APK signé. Sur main (push ou bouton « Run workflow ») : l'APK est publié
+# dans la Release v<version>, et la page web sur GitHub Pages.
 # Secrets du dépôt (Settings › Secrets and variables › Actions) :
 #   ANDROID_KEYSTORE_B64  la clé de signature, en base64
 #   ANDROID_KEYSTORE_MDP  son mot de passe
@@ -76,3 +77,30 @@ jobs:
               --title "Compteur de salle $VERSION" \
               --notes "APK pour l'écran FlexiVision Pro. Installation : voir README.md."
           fi
+
+  # La page web, publiée sur GitHub Pages (dépôt public, décision du 12.12.2026).
+  # Réglage une fois : Settings › Pages › Source = « GitHub Actions ».
+  page:
+    needs: tests
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: MediaPipe et modèle
+        run: bash scripts/preparer-vendor.sh
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - id: deploiement
+        uses: actions/deploy-pages@v4

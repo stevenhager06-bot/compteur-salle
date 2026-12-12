@@ -10,7 +10,8 @@ Source unique des décisions de ce projet. Une décision nouvelle s'ajoute ici, 
 | 23.11.2026 | Le code vit dans un dépôt GitHub privé. Pas d'hébergement pour l'instant. |
 | 23.11.2026 | L'écran FlexiVision Pro est un appareil Android. |
 | 12.12.2026 | L'application appartient à **Prosess** : dépôt `stevenhager06-bot/compteur-salle`, rapports dans le Drive Prosess OS. |
-| 12.12.2026 | L'application existe sous **deux formes** : application Android (APK, hors ligne) **et** page web publiée. La page web demande un hébergement : choix en attente (voir `questions-ouvertes.md`). |
+| 12.12.2026 | L'application existe sous **deux formes** : application Android (APK, hors ligne) **et** page web publiée. |
+| 12.12.2026 | (QCM) Le dépôt devient **public**, pour publier la page web gratuitement sur GitHub Pages. Remplace « dépôt privé » du 23.11.2026. |
 
 ## Choix techniques faits par Claude (12.12.2026)
 

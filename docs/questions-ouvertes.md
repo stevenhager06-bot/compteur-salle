@@ -12,4 +12,4 @@ Contexte : le 12.12.2026, Steven a choisi « les 2 » (application Android **et*
 | Cloudflare Pages | Gratuit, dépôt privé accepté. Il faut créer un compte Cloudflare et le relier à GitHub (environ 5 minutes, geste de Steven). |
 | Rendre le dépôt public | GitHub Pages gratuit. Le code devient visible par tous (il ne contient aucun secret). Contraire au choix « dépôt privé » du 23.11.2026. |
 
-Réponse : —
+Réponse de Steven, 12.12.2026 : **Rendre le dépôt public**. Reportée dans `decisions.md`. Question close.

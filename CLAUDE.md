@@ -18,10 +18,11 @@ Application de Prosess-Concept Sàrl. Écran tactile FlexiVision Pro (Android), 
 | `www/js/main.js` | caméra, boucle de détection, affichage, réglages, export. |
 | `www/vendor/` | MediaPipe + modèle. **Pas dans git** : `bash scripts/preparer-vendor.sh` (versions et empreintes figées dans le script). |
 | `android/` | enveloppe WebView : page servie en `https://appassets.androidplatform.net`, caméra, plein écran, pont `window.CompteurAndroid` (enregistrer, partager). |
-| `.github/workflows/construire.yml` | tests, APK signé, Release GitHub. |
+| `.github/workflows/construire.yml` | tests, APK signé, Release GitHub, page web sur GitHub Pages. |
 
 ## Règles
 
+0. **Le dépôt est public** (décision du 12.12.2026). Rien de secret ni de personnel n'y entre : pas de clé, pas de mot de passe, pas de nom de client, pas de donnée de comptage réelle. La clé de signature vit dans les secrets GitHub.
 1. **Vie privée.** Aucune image ne quitte la mémoire de l'appareil : pas d'enregistrement, pas d'envoi, pas d'appel réseau depuis l'application. Seuls `{t, sens}` sont stockés. Une modification qui changerait cela se décide avec Steven.
 2. **Une information = un seul endroit.** Version : `www/version.txt`. Réglages par défaut et constantes : `www/js/config.js`. Décisions : `docs/decisions.md`. Ailleurs, on renvoie, on ne recopie pas.
 3. **Une logique de comptage ou de rapport changée = un test changé** dans `tests/`.
@@ -41,7 +42,7 @@ L'essai de bout en bout demande Chrome, Python (Pillow) et ffmpeg. Il vérifie l
 
 1. Monter la version dans `www/version.txt` (correctif : 1.0.1 ; fonction : 1.1.0).
 2. `npm test` doit passer.
-3. Commit et push sur `main`. La CI construit l'APK signé et le publie dans la Release `v<version>`.
+3. Commit et push sur `main`. La CI construit l'APK signé, le publie dans la Release `v<version>`, et met à jour la page web.
 4. Ne jamais changer l'`applicationId` ni la clé de signature : sinon l'APK ne s'installe plus par-dessus l'ancien et les comptages de l'écran sont perdus.
 
 Construire l'APK à la main : `cd android && ./gradlew assembleRelease` (variables `COMPTEUR_KEYSTORE` et `COMPTEUR_KEYSTORE_MDP` ; sans elles, APK d'essai signé avec la clé de débogage, à ne pas installer sur l'écran du client).
