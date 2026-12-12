@@ -1,0 +1,77 @@
+// Application Android du compteur de salle.
+// Elle n'a pas d'écran à elle : elle affiche la page de www/ (copiée dans l'application),
+// sans internet, et donne à cette page la caméra, le plein écran et l'export des fichiers.
+
+plugins {
+    id 'com.android.application'
+}
+
+// La version vit dans www/version.txt, et seulement là (ex. 1.2.3 → code 10203).
+def versionTexte = file("$rootDir/../www/version.txt").text.trim()
+def (majeur, mineur, correctif) = versionTexte.tokenize('.').collect { it as int }
+
+// Signature : la clé arrive par des variables d'environnement (secrets GitHub dans la CI).
+// Sans clé, la version « release » est signée avec la clé de débogage (pour un essai seulement :
+// une application signée avec une autre clé ne peut pas se mettre à jour par-dessus).
+def cleFichier = System.getenv('COMPTEUR_KEYSTORE')
+def cleMotDePasse = System.getenv('COMPTEUR_KEYSTORE_MDP')
+
+android {
+    namespace 'ch.prosess.compteursalle'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'ch.prosess.compteursalle'
+        minSdk 26
+        targetSdk 34
+        versionCode majeur * 10000 + mineur * 100 + correctif
+        versionName versionTexte
+    }
+
+    signingConfigs {
+        prosess {
+            if (cleFichier) {
+                storeFile file(cleFichier)
+                storePassword cleMotDePasse
+                keyAlias 'compteur-salle'
+                keyPassword cleMotDePasse
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig cleFichier ? signingConfigs.prosess : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs += layout.buildDirectory.dir('generated/www').get().asFile
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.core:core:1.13.1'
+}
+
+// Copie la page (www/) dans l'application, sous assets/www/.
+def www = file("$rootDir/../www")
+tasks.register('copierWww', Copy) {
+    doFirst {
+        if (!new File(www, 'vendor/vision_bundle.mjs').exists()) {
+            throw new GradleException("www/vendor manque : lancer d'abord « bash scripts/preparer-vendor.sh »")
+        }
+    }
+    from(www) { exclude 'sw.js', 'manifest.webmanifest' }
+    into(layout.buildDirectory.dir('generated/www/www'))
+}
+tasks.named('preBuild') { dependsOn 'copierWww' }

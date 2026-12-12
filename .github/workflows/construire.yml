@@ -1,0 +1,78 @@
+# À chaque push : tests, puis APK signé. Sur main, l'APK est publié dans la Release v<version>.
+# Secrets du dépôt (Settings › Secrets and variables › Actions) :
+#   ANDROID_KEYSTORE_B64  la clé de signature, en base64
+#   ANDROID_KEYSTORE_MDP  son mot de passe
+# Sans ces secrets, l'APK est construit (contrôle) mais n'est pas publié.
+name: Construire
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+        env:
+          TZ: Europe/Zurich
+
+  apk:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: MediaPipe et modèle
+        run: bash scripts/preparer-vendor.sh
+      - name: Clé de signature
+        env:
+          CLE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$CLE_B64" ]; then
+            echo "::warning::Secret ANDROID_KEYSTORE_B64 absent : APK de contrôle seulement, non publié."
+            exit 0
+          fi
+          echo "$CLE_B64" | base64 -d > "$RUNNER_TEMP/cle.p12"
+          echo "COMPTEUR_KEYSTORE=$RUNNER_TEMP/cle.p12" >> "$GITHUB_ENV"
+      - name: Construire l'APK
+        working-directory: android
+        env:
+          COMPTEUR_KEYSTORE_MDP: ${{ secrets.ANDROID_KEYSTORE_MDP }}
+        run: ./gradlew assembleRelease lintRelease --no-daemon
+      - name: Nommer l'APK
+        run: |
+          VERSION="$(cat www/version.txt)"
+          cp android/app/build/outputs/apk/release/app-release.apk "compteur-salle-$VERSION.apk"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compteur-salle-apk
+          path: compteur-salle-*.apk
+      - name: Publier dans la Release
+        if: github.event_name == 'push' && env.COMPTEUR_KEYSTORE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" "compteur-salle-$VERSION.apk" --clobber
+          else
+            gh release create "v$VERSION" "compteur-salle-$VERSION.apk" \
+              --title "Compteur de salle $VERSION" \
+              --notes "APK pour l'écran FlexiVision Pro. Installation : voir README.md."
+          fi

@@ -1,0 +1,11 @@
+{
+  "name": "compteur-salle",
+  "private": true,
+  "description": "Compteur de personnes d'une salle de jeu, sur l'écran tactile FlexiVision Pro (Prosess-Concept Sàrl)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "vendor": "bash scripts/preparer-vendor.sh",
+    "serveur": "node scripts/serveur-local.js"
+  }
+}

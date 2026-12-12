@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1f3a" />
+    <title>Compteur de salle</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icones/icone.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- La caméra. Pendant l'affichage, elle est invisible mais continue de tourner. -->
+    <video id="video" class="video-cachee" playsinline muted autoplay></video>
+
+    <!-- AFFICHAGE : ce que voient les personnes dans la salle -->
+    <main id="affichage" class="affichage">
+      <h1 id="message" class="message"></h1>
+      <div id="presence" class="presence" hidden>
+        <span id="presenceNombre" class="presence-nombre">0</span>
+        <span class="presence-texte">personnes dans la salle</span>
+      </div>
+      <footer class="avis">
+        <svg class="avis-icone" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h10a2 2 0 0 1 2 2v1.5l4-2.5v8l-4-2.5V15a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" />
+        </svg>
+        <div>
+          <p id="avis"></p>
+          <p id="responsable" class="responsable"></p>
+        </div>
+      </footer>
+      <div id="etat" class="etat etat-attente" role="status" aria-label="Démarrage"></div>
+      <div id="coin" class="coin" aria-hidden="true"></div>
+    </main>
+
+    <!-- RÉGLAGES : ouverts par un appui long de 3 secondes dans le coin en haut à droite -->
+    <section id="reglages" class="reglages" hidden>
+      <header class="entete">
+        <div>
+          <h1>Réglages du compteur</h1>
+          <p class="aide">Version <span id="version">…</span> · <span id="plateforme"></span></p>
+        </div>
+        <button id="retour" class="principal">Retour à l'affichage</button>
+      </header>
+
+      <div class="grille">
+        <article class="carte large">
+          <h2>Caméra et ligne de comptage</h2>
+          <div id="apercu" class="apercu"><canvas id="dessin"></canvas></div>
+          <p class="aide">
+            Glissez les deux points ronds pour placer la ligne <b>au sol, juste devant la porte</b>.
+            La zone verte est le côté salle. Une personne qui passe la ligne vers le vert compte une entrée.
+          </p>
+          <div class="boutons">
+            <button id="inverser">Inverser le côté salle</button>
+            <button id="ligneDefaut">Ligne par défaut</button>
+            <label class="case"><input type="checkbox" id="miroir" /> Aperçu en miroir</label>
+          </div>
+          <label>Caméra <select id="camera"></select></label>
+          <p id="infoDetection" class="aide"></p>
+        </article>
+
+        <article class="carte">
+          <h2>Aujourd'hui</h2>
+          <div class="chiffres">
+            <div><b id="jourEntrees">0</b><span>entrées</span></div>
+            <div><b id="jourSorties">0</b><span>sorties</span></div>
+            <div><b id="jourPresence">0</b><span>présentes</span></div>
+          </div>
+          <div class="boutons"><button id="remise">Remettre la présence à 0</button></div>
+          <label>Remise à 0 automatique chaque jour à <select id="heureRemise"></select></label>
+        </article>
+
+        <article class="carte">
+          <h2>Textes affichés</h2>
+          <label>Message <textarea id="champMessage" rows="2"></textarea></label>
+          <label>Avis de surveillance vidéo <textarea id="champAvis" rows="4"></textarea></label>
+          <label>Responsable et contact (sous l'avis)
+            <input id="champResponsable" type="text" placeholder="ex. Responsable : … — contact : …" />
+          </label>
+          <label class="case"><input type="checkbox" id="champPresence" /> Afficher le nombre de personnes présentes</label>
+        </article>
+
+        <article class="carte large">
+          <h2>Rapport pour le client</h2>
+          <div class="ligne-champs">
+            <label>Du <input type="date" id="du" /></label>
+            <label>Au <input type="date" id="au" /></label>
+          </div>
+          <div class="boutons">
+            <button data-export="heure" data-action="enregistrer">Enregistrer, par heure</button>
+            <button data-export="jour" data-action="enregistrer">Enregistrer, par jour</button>
+            <button data-export="heure" data-action="partager">Envoyer, par heure</button>
+            <button data-export="jour" data-action="partager">Envoyer, par jour</button>
+          </div>
+          <p id="infoExport" class="aide"></p>
+          <table id="tableJours">
+            <thead>
+              <tr><th>Date</th><th>Entrées</th><th>Sorties</th><th>Présence max</th><th>Heure la plus fréquentée</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </article>
+
+        <article class="carte">
+          <h2>Accès aux réglages</h2>
+          <p class="aide">Depuis l'affichage : appui long de 3 secondes dans le coin en haut à droite.</p>
+          <label>Code (4 à 8 chiffres, vide = pas de code)
+            <input id="champPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" />
+          </label>
+          <div class="boutons"><button id="enregistrerPin">Enregistrer le code</button></div>
+          <p id="infoPin" class="aide"></p>
+        </article>
+      </div>
+    </section>
+
+    <dialog id="dialoguePin">
+      <form method="dialog">
+        <p>Code des réglages</p>
+        <input id="saisiePin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" />
+        <p id="erreurPin" class="erreur"></p>
+        <menu>
+          <button value="annuler">Annuler</button>
+          <button value="ok" class="principal">Ouvrir</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
