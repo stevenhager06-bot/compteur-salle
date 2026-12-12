@@ -1,4 +1,4 @@
-# À chaque push : tests, puis APK signé. Sur main, l'APK est publié dans la Release v<version>.
+# À chaque push : tests, puis APK signé. Sur main (push ou bouton « Run workflow »), l'APK est publié dans la Release v<version>.
 # Secrets du dépôt (Settings › Secrets and variables › Actions) :
 #   ANDROID_KEYSTORE_B64  la clé de signature, en base64
 #   ANDROID_KEYSTORE_MDP  son mot de passe
@@ -65,7 +65,7 @@ jobs:
           name: compteur-salle-apk
           path: compteur-salle-*.apk
       - name: Publier dans la Release
-        if: github.event_name == 'push' && env.COMPTEUR_KEYSTORE != ''
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && env.COMPTEUR_KEYSTORE != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
