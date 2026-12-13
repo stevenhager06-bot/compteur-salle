@@ -60,6 +60,8 @@ jobs:
         run: |
           VERSION="$(cat www/version.txt)"
           cp android/app/build/outputs/apk/release/app-release.apk "compteur-salle-$VERSION.apk"
+          # Même fichier sous un nom fixe : le lien « latest/download/compteur-salle.apk » donne toujours la dernière version.
+          cp android/app/build/outputs/apk/release/app-release.apk compteur-salle.apk
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
@@ -71,9 +73,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "v$VERSION" >/dev/null 2>&1; then
-            gh release upload "v$VERSION" "compteur-salle-$VERSION.apk" --clobber
+            gh release upload "v$VERSION" "compteur-salle-$VERSION.apk" compteur-salle.apk --clobber
           else
-            gh release create "v$VERSION" "compteur-salle-$VERSION.apk" \
+            gh release create "v$VERSION" "compteur-salle-$VERSION.apk" compteur-salle.apk \
               --title "Compteur de salle $VERSION" \
               --notes "APK pour l'écran FlexiVision Pro. Installation : voir README.md."
           fi

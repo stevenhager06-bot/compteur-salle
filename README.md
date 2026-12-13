@@ -13,13 +13,13 @@ Application de **Prosess-Concept Sàrl**. L'écran tactile FlexiVision Pro (32 p
 | La page web | https://stevenhager06-bot.github.io/compteur-salle/ |
 | Les décisions de Steven (datées) | [`docs/decisions.md`](docs/decisions.md) |
 | Les questions en attente | [`docs/questions-ouvertes.md`](docs/questions-ouvertes.md) |
-| Le fichier à installer (APK) | onglet **Releases** de ce dépôt, fichier `compteur-salle-<version>.apk` |
+| Le fichier à installer (APK) | lien fixe, toujours la dernière version : https://github.com/stevenhager06-bot/compteur-salle/releases/latest/download/compteur-salle.apk |
 | Les comptages | sur l'écran seulement, jusqu'à l'export |
 | Les rapports donnés au client | le dossier du client, dans le Drive Prosess OS |
 
 ## Installer sur l'écran (une fois)
 
-1. Copiez le fichier `compteur-salle-<version>.apk` sur l'écran (clé USB, ou téléchargement depuis le Drive ou GitHub).
+1. Sur l'écran, ouvrez le lien fixe de l'APK (tableau ci-dessus) dans Chrome. Sans internet : copiez le fichier sur une clé USB formatée en ExFAT ou FAT32.
 2. Sur l'écran, ouvrez le fichier avec le gestionnaire de fichiers.
 3. Si Android le demande, autorisez « Installer des applications inconnues » pour cette source.
 4. Touchez **Installer**, puis **Ouvrir**.
