@@ -40,7 +40,7 @@ Pour que l'application démarre seule à l'allumage : beaucoup d'écrans d'affic
 
 ## Utiliser
 
-- **Ouvrir les réglages** : appui long de 3 secondes dans le coin en haut à droite de l'écran, puis le code.
+- **Ouvrir les réglages** : appui long de 3 secondes dans le coin en haut à droite de l'écran (un carré d'environ 5 cm), puis le code. Gardez le doigt immobile.
 - **Point en haut à gauche** : vert = le comptage tourne ; orange = démarrage ; rouge clignotant = problème (ouvrez les réglages pour lire le message).
 - **Présence** : entrées moins sorties. Elle revient à 0 chaque jour à l'heure choisie (4 h par défaut), ou avec le bouton **Remettre la présence à 0**.
 

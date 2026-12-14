@@ -11,7 +11,7 @@ const navigateur = await puppeteer.launch({
   headless: 'new',
   args: ['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream',
     `--use-file-for-fake-video-capture=${camera}`, '--autoplay-policy=no-user-gesture-required'],
-  defaultViewport: { width: 1920, height: 1080 },
+  defaultViewport: { width: 1920, height: 1080, hasTouch: true },
 });
 try {
   const page = await navigateur.newPage();
@@ -43,7 +43,18 @@ try {
   await attendre(3300);
   await page.mouse.up();
   await page.waitForSelector('#reglages:not([hidden])', { timeout: 10000 });
-  console.log('✓ Appui long de 3 s : les réglages s’ouvrent');
+  console.log('✓ Appui long de 3 s à la souris : les réglages s’ouvrent');
+
+  // Même geste au doigt, avec le léger tremblement d'un vrai doigt (FlexiVision Pro, 14.12.2026).
+  await page.click('#retour');
+  await attendre(800);
+  await page.touchscreen.touchStart(1850, 60);
+  await attendre(700);
+  await page.touchscreen.touchMove(1853, 63);
+  await attendre(2700);
+  await page.touchscreen.touchEnd();
+  await page.waitForSelector('#reglages:not([hidden])', { timeout: 10000 });
+  console.log('✓ Appui long de 3 s au doigt (avec tremblement) : les réglages s’ouvrent');
 
   await page.click('[data-export="jour"][data-action="enregistrer"]');
   await attendre(1500);

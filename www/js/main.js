@@ -42,18 +42,22 @@ async function demarrer() {
   garderEcranAllume();
   enregistrerServiceWorker();
 
+  if (!etat.reglages.configure) ouvrirReglages();
   await demarrerCamera();
-  try {
-    etat.detecteur = await creerDetecteur();
-  } catch (e) {
-    etat.erreur = `Détection impossible : ${e.message || e}`;
-    console.error(e);
-  }
+  // La détection se charge en arrière-plan (environ 18 Mo au premier lancement de la page web) :
+  // l'écran et les réglages restent utilisables pendant ce temps.
+  creerDetecteur()
+    .then((detecteur) => {
+      etat.detecteur = detecteur;
+    })
+    .catch((e) => {
+      etat.erreur = `Détection impossible : ${e.message || e}`;
+      console.error(e);
+    });
   boucle();
   setInterval(surveillerCamera, 5000);
   setInterval(majChiffres, 30000);
   majChiffres();
-  if (!etat.reglages.configure) ouvrirReglages();
 }
 
 // Chargé à part : si MediaPipe manque, l'affichage fonctionne quand même.
@@ -207,6 +211,23 @@ function brancherAppuiLong() {
   let minuteur = null;
   let debut = 0;
   const coin = $('coin');
+  // Le doigt est encore posé quand les réglages s'ouvrent : son relâchement ne doit pas
+  // « cliquer » le bouton qui se trouve dessous (« Retour à l'affichage », en haut à droite).
+  let doigtSurLeCoin = false;
+  let relacheA = 0;
+  window.addEventListener('pointerup', () => {
+    if (doigtSurLeCoin) relacheA = Date.now();
+    doigtSurLeCoin = false;
+  }, true);
+  window.addEventListener('pointercancel', () => {
+    doigtSurLeCoin = false;
+  }, true);
+  document.addEventListener('click', (e) => {
+    if (doigtSurLeCoin || Date.now() - relacheA < 600) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
   const ouvrir = () => {
     clearTimeout(minuteur);
     if (!debut) return;
@@ -214,6 +235,7 @@ function brancherAppuiLong() {
     demanderAcces();
   };
   coin.addEventListener('pointerdown', () => {
+    doigtSurLeCoin = true;
     debut = Date.now();
     clearTimeout(minuteur);
     minuteur = setTimeout(ouvrir, APPUI_LONG_MS);
@@ -229,7 +251,8 @@ function brancherAppuiLong() {
       clearTimeout(minuteur);
     }),
   );
-  coin.addEventListener('contextmenu', (e) => e.preventDefault());
+  // Écran public : aucun menu du navigateur sur l'affichage (constaté sur le FlexiVision Pro le 14.12.2026).
+  $('affichage').addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
 function demanderAcces() {
