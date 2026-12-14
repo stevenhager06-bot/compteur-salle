@@ -53,6 +53,17 @@ Pour que l'application démarre seule à l'allumage : beaucoup d'écrans d'affic
 
 « Enregistrer » met le fichier dans **Téléchargements › Compteur de salle** sur l'écran.
 
+## Si la caméra est refusée
+
+Message de Chrome « Ce site ne peut pas demander votre autorisation » (constaté sur le FlexiVision Pro le 14.12.2026) : une application dessine par-dessus l'écran (souvent la barre flottante de l'écran). Android bloque alors la demande d'autorisation.
+
+1. Touchez **Annuler**.
+2. Touchez l'icône à gauche de l'adresse, puis **Autorisations** (ou **Paramètres du site**).
+3. Mettez **Appareil photo** sur **Autoriser**, puis rechargez la page.
+4. Si Chrome n'a pas lui-même le droit à la caméra : Paramètres Android › Applications › Chrome › Autorisations › Appareil photo › **Autoriser**.
+
+L'application Android (APK) est moins exposée : Android masque les superpositions pendant sa propre demande d'autorisation. Si elle est quand même bloquée : Paramètres Android › Applications › Compteur de salle › Autorisations › Appareil photo › **Autoriser**.
+
 ## Limites à connaître
 
 - Le comptage est une **estimation**. Deux personnes collées l'une à l'autre peuvent compter pour une. Une personne cachée par une autre peut ne pas compter.
