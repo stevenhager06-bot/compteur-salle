@@ -82,17 +82,13 @@ jobs:
 
   # La page web, publiée sur GitHub Pages (dépôt public, décision du 12.12.2026).
   # Réglage une fois : Settings › Pages › Source = « GitHub Actions ».
-  page:
+  # Deux jobs, comme le modèle de GitHub : l'artefact doit être enregistré avant le déploiement.
+  page-preparer:
     needs: tests
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.repository.private == false
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploiement.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -100,9 +96,21 @@ jobs:
           node-version: 22
       - name: MediaPipe et modèle
         run: bash scripts/preparer-vendor.sh
-      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: www
+
+  page:
+    needs: page-preparer
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
       - id: deploiement
         uses: actions/deploy-pages@v5
